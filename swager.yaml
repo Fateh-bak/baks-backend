@@ -1,0 +1,1141 @@
+openapi: 3.0.0
+info:
+  title: Medical Education Platform API
+  description: API documentation for managing Users, Catalogues, Modules, and Abonnements, including the ability to associate multiple modules with a catalogue.
+  version: "1.0"
+servers:
+  - url: http://localhost:4040/
+paths:
+  /api/users:
+    get:
+      summary: Get all users
+      tags:
+        - Users
+      responses:
+        200:
+          description: A list of all users
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/User'
+    post:
+      summary: Create a new user
+      tags:
+        - Users
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserInput'
+      responses:
+        200:
+          description: New user created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+  /api/users/login:
+    post:
+      summary: login user
+      tags:
+        - Users
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginInput'
+      responses:
+        200:
+          description: Login successfuly
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Login'
+  /api/users/{userId}:
+    get:
+      summary: Get a user by ID
+      tags:
+        - Users
+      parameters:
+        - in: path
+          name: userId
+          required: true
+          schema:
+            type: string
+      responses:
+        200:
+          description: User found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+    put:
+      summary: Update a user's information
+      tags:
+        - Users
+      parameters:
+        - in: path
+          name: userId
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserInput'
+      responses:
+        200:
+          description: User updated successfully
+    delete:
+      summary: Delete a user
+      tags:
+        - Users
+      parameters:
+        - in: path
+          name: userId
+          required: true
+          schema:
+            type: string
+      responses:
+        200:
+          description: User deleted successfully
+  /api/catalogues:
+    get:
+      summary: Get all catalogues, including their associated modules
+      tags:
+        - Catalogues
+      responses:
+        200:
+          description: A list of all catalogues
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Catalogue'
+    post:
+      summary: Create a new catalogue with multiple associated modules
+      tags:
+        - Catalogues
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CatalogueWithModulesInput'
+      responses:
+        201:
+          description: New catalogue created with associated modules
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Catalogue'
+  /api/catalogues/{catalogueId}:
+    get:
+      summary: Get a catalogue by ID, including its associated modules
+      tags:
+        - Catalogues
+      parameters:
+        - in: path
+          name: catalogueId
+          required: true
+          schema:
+            type: string
+      responses:
+        200:
+          description: Catalogue found with its associated modules
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Catalogue'
+    put:
+      summary: Update a catalogue's information and its module associations
+      tags:
+        - Catalogues
+      parameters:
+        - in: path
+          name: catalogueId
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CatalogueWithModulesInput'
+      responses:
+        200:
+          description: Catalogue and its module associations updated successfully
+    delete:
+      summary: Delete a catalogue and its associations with modules
+      tags:
+        - Catalogues
+      parameters:
+        - in: path
+          name: catalogueId
+          required: true
+          schema:
+            type: string
+      responses:
+        200:
+          description: Catalogue and its module associations deleted successfully
+  /api/modules:
+    get:
+      summary: Get all modules
+      tags:
+        - Modules
+      responses:
+        200:
+          description: A list of all modules
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Module'
+    post:
+      summary: Create a new module with a list of cours
+      tags:
+        - Modules
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ModuleInput'
+      responses:
+        201:
+          description: New module created successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Module'
+  /api/modules/{moduleId}:
+    get:
+      summary: Get a module by ID
+      tags:
+        - Modules
+      parameters:
+        - in: path
+          name: moduleId
+          required: true
+          schema:
+            type: string
+      responses:
+        200:
+          description: Module found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Module'
+    put:
+      summary: Update a module's information
+      tags:
+        - Modules
+      parameters:
+        - in: path
+          name: moduleId
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ModuleInput'
+      responses:
+        200:
+          description: Module updated successfully
+    delete:
+      summary: Delete a module
+      tags:
+        - Modules
+      parameters:
+        - in: path
+          name: moduleId
+          required: true
+          schema:
+            type: string
+      responses:
+        200:
+          description: Module deleted successfully
+  /api/qcms:
+    get:
+      summary: Get all QCMs
+      tags:
+        - QCMs
+      responses:
+        200:
+          description: A list of all QCMs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/QCM'
+
+    post:
+      summary: Create a new QCM
+      tags:
+        - QCMs
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/QCMCreate'
+      responses:
+        201:
+          description: New QCM created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QCM'
+
+  /api/qcms/{id}:
+    get:
+      summary: Get a QCM by ID
+      tags:
+        - QCMs
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        200:
+          description: QCM found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QCM'
+    put:
+      summary: Update a QCM
+      tags:
+        - QCMs
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/QCMCreate'
+      responses:
+        200:
+          description: QCM updated successfully
+    delete:
+      summary: Delete a QCM
+      tags:
+        - QCMs
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        200:
+          description: QCM deleted successfully
+
+  /api/abonnements:
+    get:
+      summary: Get all abonnements
+      tags:
+        - Abonnements
+      responses:
+        200:
+          description: A list of all abonnements
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Abonnement'
+    post:
+      summary: Create a new abonnement
+      tags:
+        - Abonnements
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AbonnementInput'
+      responses:
+        201:
+          description: New abonnement created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Abonnement'
+
+  /api/abonnements/{abonnementId}:
+    get:
+      summary: Get an abonnement by ID
+      tags:
+        - Abonnements
+      parameters:
+        - in: path
+          name: abonnementId
+          required: true
+          schema:
+            type: string
+      responses:
+        200:
+          description: Abonnement found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Abonnement'
+    put:
+      summary: Update an abonnement
+      tags:
+        - Abonnements
+      parameters:
+        - in: path
+          name: abonnementId
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AbonnementInput'
+      responses:
+        200:
+          description: Abonnement updated successfully
+    delete:
+      summary: Delete an abonnement
+      tags:
+        - Abonnements
+      parameters:
+        - in: path
+          name: abonnementId
+          required: true
+          schema:
+            type: string
+      responses:
+        200:
+          description: Abonnement deleted successfully
+  /api/sessions:
+    post:
+      summary: Create a new session with QCMs based on provided cours and years
+      tags:
+        - Sessions
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                userId:
+                  type: string
+                  description: ID of the user creating the session.
+                cours:
+                  type: array
+                  items:
+                    type: string
+                  description: List of cours to match QCMs against.
+                years:
+                  type: array
+                  items:
+                    type: string
+                  description: List of years to match QCMs against.
+              required:
+                - userId
+                - cours
+                - years
+      responses:
+        201:
+          description: Successfully created session with matched QCMs.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessionWithQCMs'
+        404:
+          description: No QCMs found matching the provided criteria.
+  /api/sessions/addQCM:
+    post:
+      summary: Add a specific QCM to an existing session
+      tags:
+        - Sessions
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                sessionId:
+                  type: string
+                  description: ID of the session to which the QCM will be added.
+                qcmId:
+                  type: string
+                  description: ID of the QCM to add to the session.
+                state:
+                  type: string
+                  enum: [open, closed]
+                  description: Initial state of the QCM in the session.
+              required:
+                - sessionId
+                - qcmId
+                - state
+      responses:
+        201:
+          description: QCM added to the session successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QCMOnSession'
+        404:
+          description: Session or QCM not found.
+
+  /api/sessions/{sessionId}/qcm/{qcmId}:
+    get:
+      summary: Get details of a specific QCM in a session
+      tags:
+        - Sessions
+      parameters:
+        - in: path
+          name: sessionId
+          required: true
+          schema:
+            type: string
+        - in: path
+          name: qcmId
+          required: true
+          schema:
+            type: string
+      responses:
+        200:
+          description: Details of the specific QCM in the session.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QCMOnSession'
+        404:
+          description: Specific QCM in session not found.
+
+    put:
+      summary: Update the state or user response of a specific QCM in a session
+      tags:
+        - Sessions
+      parameters:
+        - in: path
+          name: sessionId
+          required: true
+          schema:
+            type: string
+        - in: path
+          name: qcmId
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                state:
+                  type: string
+                  enum: [open, closed]
+                  description: New state of the QCM in the session.
+                userResponse:
+                  type: string
+                  description: User's response to the QCM.
+      responses:
+        200:
+          description: QCM in session updated successfully.
+        404:
+          description: Specific QCM in session not found.
+
+    delete:
+      summary: Remove a specific QCM from a session
+      tags:
+        - Sessions
+      parameters:
+        - in: path
+          name: sessionId
+          required: true
+          schema:
+            type: string
+        - in: path
+          name: qcmId
+          required: true
+          schema:
+            type: string
+      responses:
+        200:
+          description: QCM removed from the session successfully.
+        404:
+          description: Specific QCM in session not found.
+  /api/sessions/user/{userId}:
+    get:
+      summary: Retrieve all sessions for a specified user
+      tags:
+        - Sessions
+      parameters:
+        - in: path
+          name: userId
+          required: true
+          schema:
+            type: string
+      responses:
+        200:
+          description: A list of sessions for the user.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Session'
+
+  /api/sessions/{sessionId}:
+    get:
+      summary: Retrieve details of a specific session by its ID
+      tags:
+        - Sessions
+      parameters:
+        - in: path
+          name: sessionId
+          required: true
+          schema:
+            type: string
+      responses:
+        200:
+          description: Session details.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessionWithQCMs'
+        404:
+          description: Session not found.
+  /api/comments/{qcmId}/comments:
+    post:
+      summary: Create a new comment on a QCM
+      tags:
+        - Comments
+      parameters:
+        - in: path
+          name: qcmId
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CommentInput'
+      responses:
+        201:
+          description: Comment created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Comment'
+        400:
+          description: Invalid input
+        404:
+          description: QCM not found
+
+    get:
+      summary: Get all comments for a specific QCM
+      tags:
+        - Comments
+      parameters:
+        - in: path
+          name: qcmId
+          required: true
+          schema:
+            type: string
+      responses:
+        200:
+          description: List of comments for the QCM
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Comment'
+        404:
+          description: QCM not found
+
+  /api/comments/{commentId}:
+    get:
+      summary: Get a comment by its ID
+      tags:
+        - Comments
+      parameters:
+        - in: path
+          name: commentId
+          required: true
+          schema:
+            type: string
+      responses:
+        200:
+          description: Comment found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Comment'
+        404:
+          description: Comment not found
+
+    put:
+      summary: Update a comment
+      tags:
+        - Comments
+      parameters:
+        - in: path
+          name: commentId
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CommentInput'
+      responses:
+        200:
+          description: Comment updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Comment'
+        404:
+          description: Comment not found
+
+    delete:
+      summary: Delete a comment
+      tags:
+        - Comments
+      parameters:
+        - in: path
+          name: commentId
+          required: true
+          schema:
+            type: string
+      responses:
+        200:
+          description: Comment deleted successfully
+        404:
+          description: Comment not found
+  /api/comments/:
+    get:
+      summary: Get all
+      tags:
+        - Comments
+      responses:
+        200:
+          description: Comment found
+          content:
+            application/json:
+              type: array
+              schema:
+                $ref: '#/components/schemas/Comment'
+        404:
+          description: Comment not found
+
+  # /api/comments/{commentId}/images:
+  #   post:
+  #     summary: Add an image to a comment
+  #     tags:
+  #       - Comments
+  #     parameters:
+  #       - in: path
+  #         name: commentId
+  #         required: true
+  #         schema:
+  #           type: string
+  #     requestBody:
+  #       required: true
+  #       content:
+  #         application/json:
+  #           schema:
+  #             $ref: '#/components/schemas/ImageInput'
+  #     responses:
+  #       201:
+  #         description: Image added to the comment successfully
+  #         content:
+  #           application/json:
+  #             schema:
+  #               $ref: '#/components/schemas/Image'
+  #       404:
+  #         description: Comment not found
+
+components:
+  schemas:
+    User:
+      type: object
+      properties:
+        id:
+          type: string
+        email:
+          type: string
+          format: email
+        hash:
+          type: string
+        inscriptionDate:
+          type: string
+          format: date-time
+        role:
+          $ref: '#/components/schemas/Role'
+        abonnement:
+          type: object
+          properties:
+            id:
+              type: string
+    UserInput:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+        role:
+          $ref: '#/components/schemas/Role'
+        username:
+          type : string
+    Login :
+      type : object
+      properties :
+        success : 
+          type : boolean
+          format : string 
+        user : 
+          type : object
+          properties : 
+            user_id :
+              type : string
+              format : string
+            email: 
+              type : string
+              format : email
+            abonnement:
+              type: array
+              items: 
+                $ref : '#/components/schemas/Abonnement'
+          
+    LoginInput:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+    Catalogue:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        price:
+          type: number
+        duration:
+          $ref: '#/components/schemas/Duration'
+        modules:
+          type: array
+          items:
+            $ref: '#/components/schemas/Module'
+    CatalogueWithModulesInput:
+      type: object
+      properties:
+        name:
+          type: string
+        price:
+          type: number
+        duration:
+          $ref: '#/components/schemas/Duration'
+        moduleIds:
+          type: array
+          items:
+            type: string
+          description: Array of module IDs to associate with the catalogue
+    Module:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        cours:
+          type: array
+          items:
+            type: string
+          description: List of cours associated with this module.
+    ModuleInput:
+      type: object
+      properties:
+        name:
+          type: string
+        cours:
+          type: array
+          items:
+            type: string
+          description: List of cours to be associated with the module.
+    Role:
+      type: string
+      enum: [ADMIN, MODERATOR, USER,WORKER]
+    Duration:
+      type: string
+      enum: [annuelle, semestrielle, modulaire_courte, modulaire_moy, modulaire_longue]
+      type: object
+      properties:
+        id:
+          type: string
+        reponse_1:
+          type: string
+        reponse_2:
+          type: string
+        reponse_3:
+          type: string
+        reponse_4:
+          type: string
+        reponse_5:
+          type: string
+        year:
+          type: integer
+        module:
+          type: string
+        cour:
+          type: string
+        ct:
+          type: string
+        rotation:
+          type: string
+        qst:
+          type: string
+        type:
+          type: string
+        moduleName:
+          type: string
+    QCM:
+      type: object
+      properties:
+        id:
+          type: string
+        qcm_question:
+          type: string
+        qcm_choices:
+          type: array          # Changed from string to array (matches Prisma's Json)
+          items:
+            type: string       # Assuming choices are strings; adjust if structured as objects
+        qcm_responses:
+          type: array          # Changed from string to array
+          items:
+            type: string
+        year:
+          type: integer        # Changed from string to integer (matches Prisma)
+        ctitle:
+          type: string
+          nullable: true
+        year:
+          type: integer
+          nullable: true
+        rotation:
+          type: string
+          nullable: true
+        source:
+          type: string         # Added (missing in original OpenAPI)
+        type:
+        
+          type: string
+        mtitle:
+          type: string         # Matches Prisma's relation to Module.name
+        isSignaled:
+          type: boolean        # Added (missing in original OpenAPI)
+      required:
+        - id
+        - qcm_question
+        - qcm_choices
+        - qcm_responses
+        - year
+        - type
+        - mtitle
+    QCMCreate:
+      allOf:
+        - $ref: '#/components/schemas/QCM'
+        - type: object
+          properties:
+            qcm_choices:
+              type: array
+              items:
+                type: object
+              description: JSON array of QCM choices.
+            qcm_responses:
+              type: array
+              items:
+                type: object
+              description: JSON array of correct QCM responses.
+    Abonnement:
+      type: object
+      properties:
+        id:
+          type: string
+        creationDate:
+          type: string
+          format: date-time
+        expirationDate:
+          type: string
+          format: date-time
+        userId:
+          type: string
+        catalogueId:
+          type: string
+    Session:
+      type: object
+      properties:
+        id:
+          type: string
+        userId:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        qcms:
+          type: array
+          items:
+            type: string
+      required:
+        - id
+        - userId
+        - createdAt
+
+    SessionWithQCMs:
+      allOf:
+        - $ref: '#/components/schemas/Session'
+        - type: object
+          properties:
+            qcms:
+              type: array
+              items:
+                $ref: '#/components/schemas/QCMOnSession'
+
+    QCMOnSession:
+      type: object
+      properties:
+        qcmId:
+          type: string
+        sessionId:
+          type: string
+        closed:
+          type: boolean        # Changed from enum to boolean (matches Prisma)
+        userResponse:
+          type: object         # Changed from string to object (matches Prisma's Json)
+          nullable: true
+        isCorrect:
+          type: boolean        # Added (missing in original OpenAPI)
+        createdAt:
+          type: string
+          format: date-time    # Added (matches Prisma's DateTime)
+      required:
+        - qcmId
+        - sessionId
+        - closed
+          type: object
+          properties:
+            qcmId:
+              type: string
+            sessionId:
+              type: string
+            state:
+              type: string
+              enum: [open, closed]
+            userResponse:
+              type: string
+          type: object
+          properties:
+            sessionId:
+              type: string
+            qcmId:
+              type: string
+            state:
+              type: string
+              enum: [open, closed]
+            userResponse:
+              type: string
+    AbonnementInput:
+      type: object
+      properties:
+        userId:
+          type: string
+        catalogueId:
+          type: string
+    Comment:
+      type: object
+      properties:
+        id:
+          type: string
+        content:
+          type: string
+        images:
+          type: array          # Added (relationship to Image)
+          items:
+            $ref: '#/components/schemas/Image'
+        userId:
+          type: string
+        qcmId:
+          type: string
+      required:
+        - id
+        - content
+        - userId
+        - qcmId
+
+    Image:
+      type: object
+      properties:
+        id:
+          type: string
+        url:
+          type: string
+        commentId:
+          type: string         # Added (matches Prisma)
+      required:
+        - id
+        - url
+        - commentId
+    CommentInput:
+      type: object
+      properties:
+        content:
+          type: string
+        userId:
+          type: string
+        imageUrls:
+          type: array
+          items:
+            type: string
+          description: URLs of images to attach to the comment
+
+
+    ImageInput:
+      type: object
+      properties:
+        url:
+          type: string

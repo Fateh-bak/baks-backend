@@ -1,0 +1,310 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  MODERATOR
+  USER
+  WORKER
+}
+
+enum State {
+  NONE
+  CORRECT
+  FALSE
+}
+
+enum Duration {
+  annuelle
+  semestrielle
+  modulaire_courte
+  modulaire_moy
+  modulaire_longue
+}
+
+enum DeletionRequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model Catalogue {
+  id         String              @id @default(uuid())
+  name       String
+  price      Float
+  duration   Duration
+  tag        String?
+  Abonnement Abonnement[]
+  modules    ModuleOnCatalogue[]
+  hidden     Boolean             @default(false)
+}
+
+model Module {
+  id         String              @id @default(uuid())
+  name       String              @unique
+  catalogues ModuleOnCatalogue[]
+  qcms       QCM[]
+  courses    Course[]            
+  cours      Json
+
+  // 👇 One module can have many Casses
+  casses     Casses[]
+}
+
+model Course {
+  id        String    @id @default(uuid())
+  title     String
+  content   String?   @db.LongText
+  moduleId  String
+  module    Module    @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+  qcms      QCM[]
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  // 👇 One course can have many Casses
+  casses    Casses[]
+}
+
+model ModuleOnCatalogue {
+  moduleId    String
+  module      Module    @relation(fields: [moduleId], references: [id])
+  catalogueId String
+  catalogue   Catalogue @relation(fields: [catalogueId], references: [id])
+
+  @@id([moduleId, catalogueId])
+}
+
+model Abonnement {
+  id             String    @id @default(uuid())
+  creationDate   DateTime  @default(now())
+  expirationDate DateTime
+  userId         String?   @unique
+  User           User?     @relation(fields: [userId], references: [id])
+  catalogueId    String
+  Catalogue      Catalogue @relation(fields: [catalogueId], references: [id])
+  updates        Int       @default(1)
+}
+
+model User {
+  id                  String            @id @default(uuid())
+  email               String            @unique
+  hash                String?
+  inscriptionDate     DateTime          @default(now())
+  username            String
+  googleId            String?
+  provider            String            @default("local")
+  role                Role
+  abonnement          Abonnement[]
+  sessions            Session[]
+  comment             Comment[]
+  deletionRequests    DeletionRequest[]
+  editRequests        EditRequest[]
+  isactive            Boolean           @default(true)
+}
+
+model QCM {
+  id               String            @id @default(uuid())
+  qcm_choices      Json
+  ctitle           String?
+  year             Int
+  qcm_responses    Json
+  qcm_question     String
+  source           String            @default("EXTERNAT")
+  type             String            @default("QCM")
+  mtitle           String
+  Module           Module?           @relation(fields: [mtitle], references: [name])
+  courseId         String?
+  course           Course?           @relation(fields: [courseId], references: [id])
+  sessions         QCMOnSession[]
+  qroc             String?           // Add this line
+
+  isSignaled       Boolean           @default(false)
+  comments         Comment[]
+  images           Image[]
+  deletionRequests DeletionRequest[]
+  editRequest      EditRequest[]
+
+  // 👇 NEW: Optional images field as JSON array
+  imagesList       Json?             // Optional field to store list of images
+
+  // 👇 New relation to Casses (many-to-many via join table)
+  casses           QCMOnCasses[]
+}
+
+// Update Casses model to include deletion requests and images
+model Casses {
+  id        String   @id @default(uuid())
+  title     String
+  content   String?  @db.LongText
+
+  // Each case belongs to one course
+  courseId  String
+  course    Course   @relation(fields: [courseId], references: [id])
+
+  // Each case belongs to one module
+  moduleId  String
+  module    Module   @relation(fields: [moduleId], references: [id])
+  // Link this case to any number of sessions
+  sessions   CassesOnSession[]
+  // One case can have multiple QCMs (many-to-many)
+  qcms      QCMOnCasses[]
+
+  // NEW: Deletion requests for this case
+  deletionRequests DeletionRequest[]
+
+  // 👇 NEW: Images relation - one case can have multiple images
+  images    Image[]
+
+  // 👇 NEW: Optional images field as JSON array
+  imagesList       Json?             // Optional field to store list of images
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// Join table for many-to-many between QCM and Casses
+model QCMOnCasses {
+  qcmId    String
+  qcm      QCM     @relation(fields: [qcmId], references: [id])
+
+  cassesId String
+  casses   Casses @relation(fields: [cassesId], references: [id], onDelete: Cascade)
+
+  @@id([qcmId, cassesId])
+}
+model CassesOnSession {
+  cassesId  String
+  casses    Casses   @relation(fields: [cassesId], references: [id], onDelete: Cascade)
+
+  sessionId String
+  session   Session  @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  // Optional metadata about how this case is used inside the session
+  addedAt   DateTime @default(now())
+
+  @@id([cassesId, sessionId]) // prevent duplicate case entries in a session
+}
+
+// Updated Prisma Schema - Add these changes to your existing schema
+enum DeletionRequestType {
+  QCM
+  CASE
+}
+
+model DeletionRequest {
+  id          String                @id @default(uuid())
+  type        DeletionRequestType   // NEW: Specify if it's QCM or CASE deletion
+  reason      String                // Reason for deletion request
+  status      DeletionRequestStatus @default(PENDING)
+  createdAt   DateTime              @default(now())
+  updatedAt   DateTime              @updatedAt
+  resolvedAt  DateTime?             // When the request was approved/rejected
+  
+  // Requester (only WORKER role can create these)
+  requesterId String
+  requester   User                  @relation(fields: [requesterId], references: [id])
+  
+  // Target QCM to be deleted (optional - only for QCM deletions)
+  qcmId       String?
+  qcm         QCM?                  @relation(fields: [qcmId], references: [id])
+  
+  // NEW: Target Case to be deleted (optional - only for CASE deletions)
+  caseId      String?
+  case        Casses? @relation(fields: [caseId], references: [id], onDelete: Cascade)  
+  
+  // Admin response (optional)
+  adminResponse String?             // Admin's comment when approving/rejecting
+  resolvedById  String?             // Admin who resolved the request
+  
+  @@index([status])
+  @@index([createdAt])
+  @@index([type])
+}
+
+model EditRequest {
+  id          String                @id @default(uuid())
+  qcmId       String
+  qcm         QCM                   @relation(fields: [qcmId], references: [id])
+  requestedChanges Json              // Stores the proposed changes
+  status      DeletionRequestStatus @default(PENDING)
+  reason      String?
+  createdAt   DateTime              @default(now())
+  updatedAt   DateTime              @updatedAt
+  resolvedAt  DateTime?
+  
+  requesterId String
+  requester   User                  @relation(fields: [requesterId], references: [id])
+  
+  adminResponse String?
+  resolvedById  String?
+  
+  @@index([status])
+  @@index([createdAt])
+}
+
+model QCMOnSession {
+  qcmId        String
+  qcm          QCM       @relation(fields: [qcmId], references: [id])
+  sessionId    String
+  session      Session   @relation(fields: [sessionId], references: [id])
+  closed       Boolean   @default(false)
+  userResponse Json?
+  createdAt    DateTime  @default(now())
+  isCorrect    Boolean   @default(false)
+
+  @@id([qcmId, sessionId])
+}
+
+model Session {
+  id              String         @id @default(uuid()) 
+  name            String
+  userId          String
+  user            User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt       DateTime       @default(now())
+  qcms            QCMOnSession[] 
+  modules         Json 
+  total_answered  Int            @default(0)
+  total_correct   Int            @default(0)
+  total_incorrect Int            @default(0)
+  nb_questions    Int            @default(0)
+  current_index   Int            @default(0)
+  hidden          Boolean        @default(false)
+    // Link this session to any number of cases
+  cases      CassesOnSession[]
+}
+
+model Image {
+  id        String   @id @default(uuid())
+  url       String   // URL or path to the image
+  createdAt DateTime @default(now()) // Timestamp when the image was uploaded
+  
+  // QCM relation (optional)
+  qcmId     String?  // Made optional since image can belong to QCM, Casses, or Comment
+  qcm       QCM?     @relation(fields: [qcmId], references: [id]) // Relationship to QCM model
+  
+  // NEW: Casses relation (optional)
+  cassesId  String?  // The Casses to which the image belongs
+  casses    Casses?  @relation(fields: [cassesId], references: [id]) // Relationship to Casses model
+  
+  // Comment relation (optional)
+  commentId String?  // Made optional
+  comment   Comment? @relation(fields: [commentId], references: [id]) // Relationship to Comment model
+}
+
+model Comment {
+  id        String   @id @default(uuid())
+  content   String   // The text content of the comment
+  images    Image[]
+  createdAt DateTime @default(now()) // Timestamp when the comment was created
+  updatedAt DateTime @updatedAt // Timestamp when the comment was last updated
+  userId    String   // The user who created the comment
+  user      User     @relation(fields: [userId], references: [id]) // Relationship to User model
+  qcmId     String   // The QCM to which the comment belongs
+  qcm       QCM      @relation(fields: [qcmId], references: [id]) // Relationship to QCM model
+}
